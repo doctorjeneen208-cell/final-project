@@ -1,6 +1,7 @@
  <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 
 Route::get('/',  function()  {
     return view('welcome');
@@ -26,4 +27,16 @@ Route::post('/about', function() {
         '3' => 'Sales',
     ];
     return view(view: 'about', data: compact('name', 'departments'));
+});
+
+Route::get('tasks', function(){
+    return view(view: 'tasks');
+});
+
+Route::post('create', function(){
+
+    $task_name = $_POST['name'];
+    DB::table(table: 'tasks')->insert(values: ['name'=> $task_name]);
+
+    return view(view: 'tasks');
 });
