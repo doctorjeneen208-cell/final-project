@@ -30,7 +30,9 @@ Route::post('/about', function() {
 });
 
 Route::get('tasks', function(){
-    return view(view: 'tasks');
+    $tasks = DB::table( table: 'tasks')->get();
+
+    return view('tasks', compact('tasks'));
 });
 
 Route::post('create', function(){
@@ -38,5 +40,23 @@ Route::post('create', function(){
     $task_name = $_POST['name'];
     DB::table(table: 'tasks')->insert(values: ['name'=> $task_name]);
 
-    return view(view: 'tasks');
+    return redirect()->back();
+});
+Route::post('delete/{id}', function($id){
+    DB::table('tasks')->where('id', $id)->delete();
+
+    return redirect()->back();
+
+});
+Route::get('edit/{id}', function($id){
+  $task = DB::table('tasks')->where('id', $id)->first();
+  $tasks = DB::table('tasks')->get();
+  return view('tasks', compact('tasks', 'task'));
+});
+Route::post('update', function(){
+    $id = $_POST['id'];
+
+DB::table('tasks')->where('id','=', $id)->update(['name' => $_POST['name'] ]);
+
+return redirect(to: 'tasks');
 });
