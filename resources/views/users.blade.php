@@ -1,107 +1,173 @@
 @extends('layouts.app')
+
 @section('content')
- <div class="container mt-4">
-    <h1>User Managment System</h1>
-        <div class="offset-md-2 col-md-8">
-            <div class="card">
-                @if (isset($user))
+<div class="container mt-4">
+    <h1>User Management System</h1>
+
+    <div class="offset-md-2 col-md-8">
+
+        <!-- FORM (Create / Update) -->
+        <div class="card">
+
+            @if(isset($user))
+
                 <div class="card-header">
                     Update User
                 </div>
+
                 <div class="card-body">
-                    <!-- Update User Form -->
+
                     <form action="{{ url('user/update') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="id" value="{{$user->id}}">
 
-                        <!-- User Name -->
+                        <input type="hidden" name="id" value="{{ $user->id }}">
+
                         <div class="mb-3">
-                            <label for="user-name" class="form-label">User</label>
-                            <input type="text" name="name" id="user-name" class="form-control" value="{{$user->name}}">
+                            <label class="form-label">User Name</label>
+                            <input type="text"
+                                   name="name"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   value="{{ $user->name }}">
                         </div>
+
+                        @error('name')
+                            <div class="alert alert-danger">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
                         <div class="mb-3">
                             <label class="form-label">Email</label>
-                           <input type="email" name="email" class="form-control" value="{{$user->email}}">
+                            <input type="email"
+                                   name="email"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   value="{{ $user->email }}">
                         </div>
 
-                        <!-- Update User Button -->
-                        <div>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fa fa-plus me-2"></i>Update User
-                            </button>
-                        </div>
+                        @error('email')
+                            <div class="alert alert-danger">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                        <button type="submit" class="btn btn-primary">
+                            Update User
+                        </button>
+
                     </form>
+
                 </div>
-                  @else
+
+            @else
+
                 <div class="card-header">
                     New User
                 </div>
+
                 <div class="card-body">
-                    <!-- New User Form -->
+
                     <form action="{{ url('user/create') }}" method="POST">
                         @csrf
-                        <!-- User Name -->
+
                         <div class="mb-3">
-                            <label for="user-name" class="form-label">User</label>
-
-                            <input type="text" name="name" class="form-control" placeholder="User Name">
-
-                           <input type="email" name="email" class="form-control mt-2" placeholder="Email">
-
+                            <label class="form-label">User Name</label>
+                            <input type="text"
+                                   name="name"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   value="{{ old('name') }}">
                         </div>
 
-                        <!-- Add User Button -->
-                        <div>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fa fa-plus me-2"></i>Add User
-                            </button>
+                        @error('name')
+                            <div class="alert alert-danger">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email"
+                                   name="email"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   value="{{ old('email') }}">
                         </div>
-                    </form>
-                </div>
-        @endif
-            </div>
 
-            <!-- Current Users -->
-            <div class="card mt-4">
-                <div class="card-header">
-                    Current Users
-                </div>
-                <div class="card-body">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>User</th>
-                                <th>Actions</th>
-                                <th>Email</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($users as $user)
-                           <tr>
-                        <td>{{$user->name}}</td>
-                      <td>{{$user->email}}</td>
-                   <td>
-                   <form action="/user/delete/{{$user->id}}" method="POST" class="d-inline">
-                         @csrf
-                     <button type="submit" class="btn btn-danger">
-                          <i class="fa fa-trash me-2"></i>Delete
-                     </button>
+                        @error('email')
+                            <div class="alert alert-danger">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                        <button type="submit" class="btn btn-primary">
+                            Add User
+                        </button>
+
                     </form>
 
-                    <form action="/user/edit/{{$user->id}}" method="GET" class="d-inline">
-                         @csrf
-                 <button type="submit" class="btn btn-info">
-                      <i class="fa fa-info me-2"></i>Edit
-                  </button>
-                  </form>
-                  </td>
-                     </tr>
-                            @endforeach
-
-                        </tbody>
-                    </table>
                 </div>
-            </div>
+
+            @endif
+
         </div>
+
+        <!-- USERS LIST -->
+        <div class="card mt-4">
+
+            <div class="card-header">
+                Current Users
+            </div>
+
+            <div class="card-body">
+
+                <table class="table table-striped">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach($users as $user)
+
+                        <tr>
+
+                            <td>{{ $user->name }}</td>
+                            <td>{{ $user->email }}</td>
+
+                            <td>
+
+                                <form action="{{ url('user/delete/'.$user->id) }}"
+                                      method="POST"
+                                      class="d-inline">
+                                    @csrf
+
+                                    <button type="submit" class="btn btn-danger">
+                                        Delete
+                                    </button>
+                                </form>
+
+                                <a href="{{ url('user/edit/'.$user->id) }}"
+                                   class="btn btn-info">
+                                    Edit
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
     </div>
+</div>
 @endsection

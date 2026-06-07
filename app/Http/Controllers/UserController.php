@@ -3,59 +3,75 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class UserController extends Controller
 {
-     public function index()
+    public function index()
     {
-        $users = DB::table('users')->get();
+        $users = User::all();
 
         return view('users', compact('users'));
     }
 
-   public function create(Request $request)
-{
-    DB::table('users')->insert([
-        'name' => $request->name,
-        'email' => $request->email,
-        'password' => bcrypt('123456')
-    ]);
+    public function create(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|max:50',
+            'email' => 'required|email'
+        ],[
+            'name.required' => 'User name is required.',
+            'email.required' => 'Email is required.',
+            'email.email' => 'Enter a valid email.'
+        ]);
 
-    return redirect('users');
-}
+        $user = new User;
+
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->password = bcrypt('123456');
+
+        $user->save();
+
+        return redirect()->back();
+    }
 
     public function delete($id)
     {
-        DB::table('users')->where('id', $id)->delete();
+        $user = User::find($id);
 
-        return redirect('users');
+        $user->delete();
+
+        return redirect()->back();
     }
 
     public function edit($id)
     {
-        $user = DB::table('users')->where('id', $id)->first();
+        $user = User::find($id);
 
-        $users = DB::table('users')->get();
+        $users = User::all();
 
         return view('users', compact('users', 'user'));
     }
 
-  public function update(Request $request)
-{
-    $request->validate([
-        'name' => 'required',
-        'email' => 'required|email'
-    ]);
-
-    DB::table('users')
-        ->where('id', $request->id)
-        ->update([
-            'name' => $request->name,
-            'email' => $request->email
+    public function update(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|max:50',
+            'email' => 'required|email'
+        ],[
+            'name.required' => 'User name is required.',
+            'email.required' => 'Email is required.',
+            'email.email' => 'Enter a valid email.'
         ]);
 
-    return redirect('users');
-}
+        $user = User::find($request->id);
 
+        $user->name = $request->name;
+        $user->email = $request->email;
+
+        $user->save();
+
+        return redirect('users');
+    }
 }

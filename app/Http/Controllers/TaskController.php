@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+//use Illuminate\Support\Facades\DB;
 use App\Models\Task;
 
 class TaskController extends Controller
@@ -43,12 +43,13 @@ class TaskController extends Controller
 
     }
 
-    public function edit($id){
-         $task = DB::table('tasks')->where('id', $id)->first();
-         $tasks = DB::table('tasks')->get();
-         return view('tasks', compact('tasks', 'task'));
+    public function edit($id)
+{
+    $task = Task::find($id);
+    $tasks = Task::all();
 
-    }
+    return view('tasks', compact('tasks', 'task'));
+}
 
 
 public function update(Request $request, $id)
@@ -61,11 +62,11 @@ public function update(Request $request, $id)
         'name.max' => 'Task name must not exceed 10 characters.'
     ]);
 
-    DB::table('tasks')
-        ->where('id', $id)
-        ->update([
-            'name' => $request->name
-        ]);
+   $task = Task::find($id);
+
+$task->name = $request->name;
+
+$task->save();
 
     return redirect('tasks');
 }
